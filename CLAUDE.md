@@ -9,7 +9,7 @@ Logs peak memory usage and slow response times for HTTP requests, with per-path 
 - `memory-usage.enabled` true → resets the peak with `memory_reset_peak_usage()` on `RouteMatched`, and prepends `LogMemoryUsage` (sets the header in `handle()`, logs in `terminate()`)
 - `memory-usage.slow_response_enabled` true → prepends `LogSlowResponse` (logs in `terminate()`)
 
-`terminate()` runs after `send()`, so the body of a streamed response is measured. The middleware are first in the global list, so their `terminate()` runs before `InvokeDeferredCallbacks` and `defer()` callbacks are not measured. `callAfterResolving` keeps console processes from building the HTTP kernel.
+`terminate()` runs after `send()`, so the body of a streamed response is measured. The middleware are first in the global list, so their `terminate()` runs before `InvokeDeferredCallbacks` and `defer()` callbacks are not measured. `callAfterResolving` keeps console processes from building the HTTP kernel. `LogMemoryUsage` is prepended last, so it is first in the list and measures memory before `LogSlowResponse` writes its log.
 
 Config key: `memory-usage` (published via `--tag=memory-usage-config`).
 
@@ -27,7 +27,7 @@ Multiple path rules are evaluated independently per request, allowing different 
 
 `composer test` from the package directory.
 
-Tests mock `MemoryHelper` and `TimeHelper` to inject fixed return values, and mock `Log::channel()` to assert the correct channel, level, and message. Feature tests in `tests/Feature/` cover path matching, ignore patterns, multi-rule evaluation, and header injection. `tests/Feature/PeakResetTest.php` checks that the peak is reset on `RouteMatched`. `StreamedResponseTest` and `DeferredCallbackTest` call `Kernel::handle()`, `send()` and `terminate()` in order, as `Application::handleRequest()` does. Do not use maintenance mode in tests: Testbench writes a `down` file in `vendor/`, and later tests then get 503. Unit tests in `tests/Unit/` cover the two helper classes directly.
+Tests mock `MemoryHelper` and `TimeHelper` to inject fixed return values, and mock `Log::channel()` to assert the correct channel, level, and message. Feature tests in `tests/Feature/` cover path matching, ignore patterns, multi-rule evaluation, and header injection. `tests/Feature/PeakResetTest.php` checks that the peak is reset on `RouteMatched`. `TerminateOrderTest` checks that order. `StreamedResponseTest` and `DeferredCallbackTest` call `Kernel::handle()`, `send()` and `terminate()` in order, as `Application::handleRequest()` does. Do not use maintenance mode in tests: Testbench writes a `down` file in `vendor/`, and later tests then get 503. Unit tests in `tests/Unit/` cover the two helper classes directly.
 
 The `enabled`/`slow_response_enabled` flags are read at boot time by the service provider, so toggling them in tests after boot has no effect — see the commented-out test in `tests/Feature/MemoryUsageTest.php`.
 

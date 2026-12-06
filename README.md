@@ -45,13 +45,15 @@ To avoid this, the package listens to Laravel's `RouteMatched` event and calls `
 
 A request that matches no route (for example a 404) does not fire `RouteMatched`, so the peak is not reset. The value logged for such a request can include memory used by an earlier request in the same worker.
 
-# Streamed responses
+# When memory usage and response time are measured
 
 Memory usage and response time are measured by a terminable middleware, after the response has been sent. For a `StreamedResponse` or `StreamedJsonResponse`, this means the work done while the body streams is included.
 
 The `memory-usage` header is not added to streamed responses or file responses (`BinaryFileResponse`, for example `response()->download()`). The headers are sent before the body is produced, so the value would not include that work.
 
 The middleware are added at the start of the global middleware list. Their `terminate()` methods run before Laravel's `InvokeDeferredCallbacks`, so work done in `defer()` callbacks is not included.
+
+Work done before the measurement is included: listeners on the `Illuminate\Foundation\Http\Events\Terminating` event and the `terminate()` methods of route middleware. Work done after it is not included: `app()->terminating()` callbacks and the other global middleware.
 
 The header shows the peak memory usage when the response leaves the middleware, before the body is sent. The log uses the peak memory usage after the response has been sent. The logged value can therefore be higher than the header value for the same request.
 
