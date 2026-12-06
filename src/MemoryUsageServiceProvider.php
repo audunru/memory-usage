@@ -24,12 +24,13 @@ class MemoryUsageServiceProvider extends PackageServiceProvider
      */
     public function packageBooted()
     {
+        // LogMemoryUsage is prepended last, so it measures before LogSlowResponse writes its log
+        if (config('memory-usage.slow_response_enabled')) {
+            $this->callAfterResolving(Kernel::class, fn (Kernel $kernel) => $kernel->prependMiddleware(LogSlowResponse::class));
+        }
         if (config('memory-usage.enabled')) {
             Event::listen(RouteMatched::class, fn () => memory_reset_peak_usage());
             $this->callAfterResolving(Kernel::class, fn (Kernel $kernel) => $kernel->prependMiddleware(LogMemoryUsage::class));
-        }
-        if (config('memory-usage.slow_response_enabled')) {
-            $this->callAfterResolving(Kernel::class, fn (Kernel $kernel) => $kernel->prependMiddleware(LogSlowResponse::class));
         }
     }
 }
