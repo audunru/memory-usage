@@ -210,6 +210,38 @@ class MemoryUsageTest extends TestCase
         $response->assertHeader('memory-usage', '1');
     }
 
+    public function test_it_adds_header_to_response_returned_by_earlier_global_middleware()
+    {
+        $this->mock(MemoryHelper::class, function (MockInterface $mock) {
+            $mock->shouldReceive('getPeakUsage')
+                ->andReturn(1);
+        });
+
+        $response = $this->call('POST', '/header', server: ['CONTENT_LENGTH' => PHP_INT_MAX]);
+
+        $response->assertStatus(413);
+        $response->assertHeader('memory-usage', '1');
+    }
+
+    public function test_it_does_not_add_header_to_path_in_ignore_patterns_of_rule()
+    {
+        config([
+            'memory-usage.paths' => [
+                [
+                    'patterns' => ['header*'],
+                    'ignore_patterns' => ['header/ignored'],
+                    'header' => [
+                        'environments' => ['testing'],
+                    ],
+                ],
+            ],
+        ]);
+
+        $response = $this->get('/header/ignored');
+
+        $response->assertHeaderMissing('memory-usage');
+    }
+
     public function test_it_does_not_add_header_to_response()
     {
         $response = $this->get('/no-header');
