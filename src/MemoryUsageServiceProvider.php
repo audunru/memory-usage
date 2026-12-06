@@ -26,10 +26,10 @@ class MemoryUsageServiceProvider extends PackageServiceProvider
     {
         if (config('memory-usage.enabled')) {
             Event::listen(RouteMatched::class, fn () => memory_reset_peak_usage());
-            $this->app->make(Kernel::class)->pushMiddleware(LogMemoryUsage::class);
+            $this->callAfterResolving(Kernel::class, fn (Kernel $kernel) => $kernel->prependMiddleware(LogMemoryUsage::class));
         }
         if (config('memory-usage.slow_response_enabled')) {
-            $this->app->make(Kernel::class)->pushMiddleware(LogSlowResponse::class);
+            $this->callAfterResolving(Kernel::class, fn (Kernel $kernel) => $kernel->prependMiddleware(LogSlowResponse::class));
         }
     }
 }
