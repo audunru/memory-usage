@@ -65,10 +65,11 @@ class LogMemoryUsage
 
         foreach (config('memory-usage.paths', []) as $options) {
             $patterns = Arr::get($options, 'patterns', self::DEFAULT_PATTERNS);
+            $ignorePaths = Arr::get($options, 'ignore_patterns', self::DEFAULT_IGNORE_PATTERNS);
             $environments = Arr::get($options, 'header.environments', self::DEFAULT_ENVIRONMENTS);
             $isEnabled = App::environment($environments);
 
-            if ($request->is($patterns) && $isEnabled) {
+            if ($request->is($patterns) && ! $request->is($ignorePaths) && $isEnabled) {
                 $headerName = config('memory-usage.header_name', self::DEFAULT_HEADER_NAME);
 
                 $response->headers->set($headerName, $peakUsage);

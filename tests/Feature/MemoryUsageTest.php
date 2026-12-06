@@ -223,6 +223,25 @@ class MemoryUsageTest extends TestCase
         $response->assertHeader('memory-usage', '1');
     }
 
+    public function test_it_does_not_add_header_to_path_in_ignore_patterns_of_rule()
+    {
+        config([
+            'memory-usage.paths' => [
+                [
+                    'patterns' => ['header*'],
+                    'ignore_patterns' => ['header/ignored'],
+                    'header' => [
+                        'environments' => ['testing'],
+                    ],
+                ],
+            ],
+        ]);
+
+        $response = $this->get('/header/ignored');
+
+        $response->assertHeaderMissing('memory-usage');
+    }
+
     public function test_it_does_not_add_header_to_response()
     {
         $response = $this->get('/no-header');
