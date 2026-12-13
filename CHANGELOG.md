@@ -1,3 +1,26 @@
+# [6.0.0](https://github.com/audunru/memory-usage/compare/v5.1.1...v6.0.0) (2026-12-13)
+
+* feat!: measure memory and response time after the response is sent ([#111](https://github.com/audunru/memory-usage/issues/111)) ([eaa46ed](https://github.com/audunru/memory-usage/commit/eaa46ed320d9c387b6712684ff8ce69bd3f569f9)), closes [#107](https://github.com/audunru/memory-usage/issues/107)
+
+### BREAKING CHANGES
+
+* The RequestHandled listeners in
+  audunru\MemoryUsage\Listeners are replaced by terminable middleware in
+  audunru\MemoryUsage\Http\Middleware. The config is unchanged. The
+  memory-usage header is no longer set on streamed responses.
+
+  * fix: skip memory-usage header for file downloads and correct README
+
+  * fix: measure before deferred callbacks run
+
+  * fix: skip header for paths in ignore_patterns of a rule
+
+  * docs: describe middleware order and header value
+
+  * fix: measure memory before the slow response is logged
+
+  * docs: describe what work is included in the measurement
+
 ## [5.1.1](https://github.com/audunru/memory-usage/compare/v5.1.0...v5.1.1) (2026-06-19)
 
 
