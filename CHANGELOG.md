@@ -1,3 +1,11 @@
+# [7.0.0](https://github.com/audunru/memory-usage/compare/v6.0.0...v7.0.0) (2026-12-22)
+
+* feat!: require PHP 8.4 ([#126](https://github.com/audunru/memory-usage/issues/126)) ([3f29d54](https://github.com/audunru/memory-usage/commit/3f29d543aee2af32ad0956a243573a9f0eeb6e1f))
+
+### BREAKING CHANGES
+
+* PHP 8.4 is now the minimum required version.
+
 # [6.0.0](https://github.com/audunru/memory-usage/compare/v5.1.1...v6.0.0) (2026-12-13)
 
 * feat!: measure memory and response time after the response is sent ([#111](https://github.com/audunru/memory-usage/issues/111)) ([eaa46ed](https://github.com/audunru/memory-usage/commit/eaa46ed320d9c387b6712684ff8ce69bd3f569f9)), closes [#107](https://github.com/audunru/memory-usage/issues/107)
